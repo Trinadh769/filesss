@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL DESK | Student Collaboration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card confirm-card pop-in">
+        <div class="confirm-icon">⚠️</div>
+        <p id="confirm-message">Are you sure?</p>
+        <div class="confirm-actions">
+            <button class="outline-btn" id="confirm-cancel">Cancel</button>
+            <button class="danger-btn" id="confirm-ok">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========= LANDING PAGE ========= -->
+<nav id="top-nav" class="top-nav">
+    <div class="logo-mark">
+        <div class="logo-icon">K</div>
+        <span class="logo-text">KL DESK</span>
+    </div>
+    <div class="nav-actions">
+        <button class="outline-btn nav-btn" onclick="openAuth('login')">Sign In</button>
+        <button class="primary-btn nav-btn" onclick="openAuth('register')">Join Free</button>
+    </div>
+</nav>
+
+<header id="hero-section" class="hero">
+    <div class="hero-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+    <div class="hero-content">
+        <div class="badge-pill"><span class="badge-dot"></span>Now in Beta — Join 200+ students</div>
+        <h1 class="hero-title">Build Together.<br><span class="hero-accent">Grow Together.</span></h1>
+        <p class="hero-subtext">KL DESK is where student developers share projects, get peer feedback, collaborate on code, and level up — together.</p>
+        <div class="hero-cta">
+            <button class="primary-btn large-btn" onclick="openAuth('register')">Get Started Free →</button>
+            <button class="ghost-btn large-btn" onclick="openAuth('login')">Sign In</button>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><strong>200+</strong><span>Students</span></div>
+            <div class="stat-div"></div>
+            <div class="stat"><strong>80+</strong><span>Projects</span></div>
+            <div class="stat-div"></div>
+            <div class="stat"><strong>30+</strong><span>Classrooms</span></div>
+        </div>
+    </div>
+    <div class="hero-features">
+        <div class="feature-card">
+            <div class="feature-icon">🧭</div>
+            <h3>Explore Feed</h3>
+            <p>Discover peers' projects, leave reviews, and request collaboration.</p>
+        </div>
+        <div class="feature-card feature-card-mid">
+            <div class="feature-icon">🏫</div>
+            <h3>Classrooms</h3>
+            <p>Teachers post assignments, students submit and get tracked in one place.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h3>Direct Chat</h3>
+            <p>Message collaborators directly once you connect on a project.</p>
+        </div>
+    </div>
+</header>
+
+<!-- ========= DASHBOARD ========= -->
+<div id="app-layout" class="app-container hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="main-sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">K</div>
+            <span class="logo-text">KL DESK</span>
+        </div>
+
+        <nav class="side-nav">
+            <div id="nav-explore" class="side-link active-link" onclick="switchTab('explore')">
+                <span class="side-icon">🧭</span>
+                <span class="side-label">Explore Feed</span>
+            </div>
+            <div id="nav-classroom" class="side-link" onclick="switchTab('classroom')">
+                <span class="side-icon">🏫</span>
+                <span class="side-label">Classrooms</span>
+            </div>
+            <div id="nav-collabs" class="side-link" onclick="switchTab('collabs')">
+                <span class="side-icon">🤝</span>
+                <span class="side-label">Collabs</span>
+                <span id="collab-badge" class="notif-badge hidden">0</span>
+            </div>
+            <div id="nav-messages" class="side-link" onclick="switchTab('messages')">
+                <span class="side-icon">💬</span>
+                <span class="side-label">Messages</span>
+                <span id="msg-badge" class="notif-badge pulse-dot hidden">●</span>
+            </div>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-profile-card" onclick="toggleProfileMenu()" id="user-profile">
+                <div class="avatar-sm" id="nav-avatar">U</div>
+                <div class="user-info">
+                    <span id="display-user" class="display-username">@username</span>
+                    <span id="display-role" class="role-badge">STUDENT</span>
+                </div>
+                <span class="chevron">⌄</span>
+            </div>
+            <div id="profile-menu" class="profile-menu hidden">
+                <div class="profile-menu-item danger-item" onclick="logout()">🚪 Sign Out</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+        <!-- EXPLORE FEED -->
+        <main class="feed-view" id="view-explore">
+            <div class="feed-header">
+                <h2 class="page-title">Explore Feed</h2>
+                <div class="search-bar">
+                    <span class="search-ico">🔍</span>
+                    <input type="text" id="explore-search" class="search-input" placeholder="Search projects, tags, users..." oninput="filterFeed()">
+                </div>
+            </div>
+
+            <div class="tag-filter-row" id="tag-filter-row">
+                <button class="tag-pill active-pill" onclick="filterByTag(null, this)">All</button>
+                <button class="tag-pill" onclick="filterByTag('ReactJS', this)">#ReactJS</button>
+                <button class="tag-pill" onclick="filterByTag('NodeJS', this)">#NodeJS</button>
+                <button class="tag-pill" onclick="filterByTag('Python', this)">#Python</button>
+                <button class="tag-pill" onclick="filterByTag('WebDev', this)">#WebDev</button>
+                <button class="tag-pill" onclick="filterByTag('AI/ML', this)">#AI/ML</button>
+                <button class="tag-pill" onclick="filterByTag('DSA', this)">#DSA</button>
+                <button class="tag-pill" onclick="filterByTag('MobileApp', this)">#MobileApp</button>
+                <button class="tag-pill" onclick="filterByTag('UIDesign', this)">#UIDesign</button>
+            </div>
+
+            <!-- Compose Card -->
+            <div class="glass-card compose-card" id="compose-card">
+                <div class="compose-avatar-wrap">
+                    <div class="avatar-sm" id="compose-avatar">U</div>
+                </div>
+                <div class="compose-body">
+                    <input type="text" id="new-project-title" class="compose-title-input" placeholder="Share a project or ask for feedback..." onfocus="expandCompose()">
+                    <div id="compose-expanded" class="compose-expanded hidden">
+                        <textarea id="new-project-desc" class="light-input compose-desc" placeholder="Tell us more — what tech are you using? What kind of feedback do you need?"></textarea>
+                        <div class="tag-picker">
+                            <span class="tag-picker-label">Tags:</span>
+                            <div class="tag-options" id="tag-options">
+                                <button class="tag-opt" onclick="toggleTag(this,'ReactJS')">#ReactJS</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'NodeJS')">#NodeJS</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'Python')">#Python</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'WebDev')">#WebDev</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'AI/ML')">#AI/ML</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'DSA')">#DSA</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'MobileApp')">#MobileApp</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'UIDesign')">#UIDesign</button>
+                                <button class="tag-opt" onclick="toggleTag(this,'DevOps')">#DevOps</button>
+                            </div>
+                        </div>
+                        <div class="compose-actions">
+                            <button class="outline-btn" onclick="collapseCompose()">Cancel</button>
+                            <button class="primary-btn" onclick="postProject()">Post Project 🚀</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="explore-feed" class="posts-list"></div>
+        </main>
+
+        <!-- CLASSROOM -->
+        <main class="feed-view hidden" id="view-classroom">
+            <div id="admin-classroom-hub" class="hidden">
+                <div id="admin-class-list-view">
+                    <h2 class="page-title">Classrooms</h2>
+                    <div class="glass-card compose-card" style="margin-bottom:20px; gap:12px;">
+                        <span style="font-size:24px;">🏫</span>
+                        <input type="text" id="new-class-name" class="light-input" placeholder="New classroom name, e.g. FSAD Section A" style="margin-bottom:0; flex:1;">
+                        <button onclick="createClass()" class="primary-btn">Create</button>
+                    </div>
+                    <div id="admin-active-classes"></div>
+                </div>
+
+                <div id="admin-single-class-view" class="hidden">
+                    <button onclick="closeSingleClass()" class="back-btn">← Back</button>
+                    <div class="class-header-card glass-card">
+                        <div>
+                            <h2 id="single-class-title">Class Name</h2>
+                            <p class="muted-text" style="margin-top:4px;">Code: <strong id="single-class-code" class="code-chip">---</strong>
+                            <button class="copy-btn" onclick="copyCode()">📋 Copy</button></p>
+                        </div>
+                    </div>
+                    <div class="glass-card" style="margin-bottom:16px;">
+                        <select id="post-type" class="light-input" style="margin-bottom:12px;">
+                            <option value="announcement">📢 Announcement</option>
+                            <option value="project">📝 Project Assignment</option>
+                        </select>
+                        <input type="text" id="class-post-title" class="light-input" placeholder="Post title or instructions...">
+                        <div style="text-align:right;">
+                            <button onclick="createClassPost()" class="primary-btn">Post to Class</button>
+                        </div>
+                    </div>
+                    <div class="tab-row">
+                        <button class="tab-btn active-tab" onclick="toggleAdminTabs('feed', this)">📋 Feed</button>
+                        <button class="tab-btn" onclick="toggleAdminTabs('students', this)">👥 Students</button>
+                        <button class="tab-btn" onclick="toggleAdminTabs('requests', this)">📩 Requests</button>
+                    </div>
+                    <div id="tab-feed" class="class-tab-content"><div id="admin-class-feed"></div></div>
+                    <div id="tab-students" class="class-tab-content hidden"><ul id="admin-student-list" class="member-list"></ul></div>
+                    <div id="tab-requests" class="class-tab-content hidden"><ul id="admin-request-list" class="member-list"></ul></div>
+                </div>
+            </div>
+
+            <div id="student-classroom-hub" class="hidden">
+                <div id="student-class-list-view">
+                    <h2 class="page-title">Classrooms</h2>
+                    <div class="glass-card compose-card" style="margin-bottom:20px; gap:12px;">
+                        <span style="font-size:24px;">🔑</span>
+                        <input type="text" id="join-class-code" class="light-input" placeholder="Enter class code (e.g. KL-1234)" style="margin-bottom:0; flex:1;">
+                        <button onclick="requestJoinClass()" class="primary-btn">Join</button>
+                    </div>
+                    <div id="student-active-classes"></div>
+                </div>
+
+                <div id="student-single-class-view" class="hidden">
+                    <button onclick="closeSingleClass()" class="back-btn">← Back</button>
+                    <h2 id="student-class-title" class="page-title" style="margin-bottom:20px;">Class Name</h2>
+                    <div id="student-class-feed"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- COLLABS -->
+        <main class="feed-view hidden" id="view-collabs">
+            <h2 class="page-title">Collaboration Requests</h2>
+            <div id="collabs-feed"></div>
+        </main>
+
+        <!-- MESSAGES -->
+        <main class="feed-view hidden" id="view-messages">
+            <h2 class="page-title">Messages</h2>
+            <div class="chat-container glass-card">
+                <div class="chat-sidebar" id="chat-contacts">
+                    <div class="chat-sidebar-header">Direct Messages</div>
+                </div>
+                <div class="chat-window hidden" id="chat-window">
+                    <div class="chat-topbar">
+                        <div class="avatar-sm" id="chat-header-avatar">U</div>
+                        <div>
+                            <div class="chat-header-name" id="chat-with-name">@username</div>
+                            <div class="chat-status-dot">● Online</div>
+                        </div>
+                    </div>
+                    <div class="chat-history" id="chat-history"></div>
+                    <div class="typing-indicator hidden" id="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-message-input" class="chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()">
+                        <button class="send-btn" onclick="sendMessage()">↑</button>
+                    </div>
+                </div>
+                <div id="chat-placeholder" class="chat-placeholder">
+                    <div class="empty-state">
+                        <div class="empty-icon">💬</div>
+                        <p>Select a collaborator to chat</p>
+                        <small>Accept a collab request to unlock messaging</small>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+        <div class="glass-card panel-card">
+            <h3 class="panel-title">🔥 Trending Tags</h3>
+            <div id="trending-tags" class="trending-list">
+                <p class="muted-text" style="font-size:13px;">No data yet.</p>
+            </div>
+        </div>
+        <div class="glass-card panel-card">
+            <h3 class="panel-title">⚡ Recent Activity</h3>
+            <div id="activity-feed" class="activity-list">
+                <p class="muted-text" style="font-size:13px;">No recent activity.</p>
+            </div>
+        </div>
+        <div class="glass-card panel-card">
+            <h3 class="panel-title">📌 Pinned Tips</h3>
+            <div class="tip-card">💡 Tag your projects for better visibility in the feed!</div>
+            <div class="tip-card" style="margin-top:8px;">🤝 Accept a collab to unlock DMs!</div>
+        </div>
+    </aside>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-overlay hidden">
+    <div class="modal-card auth-card">
+        <button class="close-btn" onclick="closeAuth()">×</button>
+        <div class="auth-brand">
+            <div class="logo-icon logo-icon-lg">K</div>
+        </div>
+        <h2 id="auth-title" style="text-align:center; margin-bottom:4px;">Welcome Back</h2>
+        <p id="auth-subtitle" class="auth-subtitle">Sign in to continue to KL DESK</p>
+
+        <div id="form-login" class="auth-form">
+            <div class="input-group">
+                <label class="input-label">Username</label>
+                <input type="text" id="login-username" class="light-input" placeholder="your username">
+            </div>
+            <div class="input-group">
+                <label class="input-label">Password</label>
+                <input type="password" id="login-password" class="light-input" placeholder="••••••••" onkeydown="if(event.key==='Enter') loginUser()">
+            </div>
+            <div class="demo-hint">🎓 Demo: <code>student / 123</code> or <code>admin / 123</code></div>
+            <button onclick="loginUser()" class="primary-btn auth-submit-btn">Sign In</button>
+            <p class="switch-auth">No account? <a href="#" onclick="openAuth('register')">Create one →</a></p>
+        </div>
+
+        <div id="form-register" class="auth-form hidden">
+            <div class="input-group">
+                <label class="input-label">Username</label>
+                <input type="text" id="reg-username" class="light-input" placeholder="choose a username">
+            </div>
+            <div class="input-group">
+                <label class="input-label">Password</label>
+                <input type="password" id="reg-password" class="light-input" placeholder="create a password" onkeydown="if(event.key==='Enter') registerUser()">
+            </div>
+            <div class="input-group">
+                <label class="input-label">I am a...</label>
+                <select id="reg-role" class="light-input">
+                    <option value="student">🎓 Student</option>
+                    <option value="admin">👨‍🏫 Teacher / Admin</option>
+                </select>
+            </div>
+            <button onclick="registerUser()" class="primary-btn auth-submit-btn">Create Account</button>
+            <p class="switch-auth">Have an account? <a href="#" onclick="openAuth('login')">Sign in →</a></p>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
